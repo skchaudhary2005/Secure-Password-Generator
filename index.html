@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Secure Password Generator</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 Password Generator</h1>
+
+        <div class="output">
+            <input type="text" id="password" readonly placeholder="Your password">
+            <button onclick="copyPassword()">📋</button>
+        </div>
+
+        <div class="row">
+            <span>Password Length</span>
+            <span id="lengthValue">12</span>
+        </div>
+        <input type="range" min="4" max="12" value="8" id="length">
+
+        <div class="checkboxes">
+            <label>Uppercase <input type="checkbox" id="upper" checked></label>
+            <label>Lowercase <input type="checkbox" id="lower" checked></label>
+            <label>Numbers <input type="checkbox" id="number" checked></label>
+            <label>Special <input type="checkbox" id="symbol" checked></label>
+        </div>
+
+        <div class="strength">
+            <div id="strengthBar"></div>
+        </div>
+
+        <button class="generate" onclick="generatePassword()">Generate Password</button>
+        <div class="error" id="error"></div>
+    </div>
+
+    <script>
+        const upperChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        const lowerChars = "abcdefghijklmnopqrstuvwxyz";
+        const numberChars = "0123456789";
+        const symbolChars = "!@#$%^&*()_+[]{}<>?/";
+
+        const lengthEl = document.getElementById("length");
+        const lengthValue = document.getElementById("lengthValue");
+        const passwordEl = document.getElementById("password");
+        const strengthBar = document.getElementById("strengthBar");
+        const errorEl = document.getElementById("error");
+
+        lengthEl.addEventListener("input", () => {
+            lengthValue.textContent = lengthEl.value;
+        });
+
+        function getSecureRandom(max) {
+            return crypto.getRandomValues(new Uint32Array(1))[0] % max;
+        }
+
+        function generatePassword() {
+            errorEl.textContent = "";
+            let chars = "";
+            let password = "";
+
+            if (upper.checked) chars += upperChars;
+            if (lower.checked) chars += lowerChars;
+            if (number.checked) chars += numberChars;
+            if (symbol.checked) chars += symbolChars;
+
+            if (!chars) {
+                errorEl.textContent = "Select at least one option!";
+                return;
+            }
+
+            // Ensure at least one character from each selected type
+            if (upper.checked) password += upperChars[getSecureRandom(upperChars.length)];
+            if (lower.checked) password += lowerChars[getSecureRandom(lowerChars.length)];
+            if (number.checked) password += numberChars[getSecureRandom(numberChars.length)];
+            if (symbol.checked) password += symbolChars[getSecureRandom(symbolChars.length)];
+
+            while (password.length < lengthEl.value) {
+                password += chars[getSecureRandom(chars.length)];
+            }
+
+            passwordEl.value = password
+                .split('')
+                .sort(() => 0.5 - Math.random())
+                .join('');
+
+            updateStrength();
+        }
+
+        function updateStrength() {
+            const len = passwordEl.value.length;
+            let score = len * 4;
+            if (upper.checked) score += 10;
+            if (lower.checked) score += 10;
+            if (number.checked) score += 10;
+            if (symbol.checked) score += 10;
+
+            if (score < 50) {
+                strengthBar.style.width = "33%";
+                strengthBar.style.background = "#ef4444";
+            } else if (score < 80) {
+                strengthBar.style.width = "66%";
+                strengthBar.style.background = "#facc15";
+            } else {
+                strengthBar.style.width = "100%";
+                strengthBar.style.background = "#22c55e";
+            }
+        }
+
+        function copyPassword() {
+            if (!passwordEl.value) return;
+            navigator.clipboard.writeText(passwordEl.value);
+            alert("Password copied!");
+        }
+    </script>
+</body>
+
+</html>
