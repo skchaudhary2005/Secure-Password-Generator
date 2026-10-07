@@ -26,4 +26,9 @@ Password requirements → character selection → random generation → generate
 ## 👨‍💻 Author
 **Sumit Kumar**
 
+
+### 📬 Connect With Me
+- GitHub: [skchaudhary2005](https://github.com/skchaudhary2005)
+- LinkedIn: [Sumit Kumar](https://www.linkedin.com/in/sumit-chaudhary-41b306327/)
+
 ⭐ If you like the project, give it a star.
